@@ -86,9 +86,8 @@ textarea{min-height:110px}
  <div class="top"><button class="ib" onclick="op('set')">⚙</button><button class="ib" onclick="op('list',1)">⌕</button>
   <div class="loc" onclick="op('list')"><button class="bm" id="bm" onclick="event.stopPropagation();bmk()">🔖︎</button><div style="text-align:right"><b id="l1">—</b><small id="l2"></small></div></div>
   <button class="ib" onclick="op('errs')">☰</button></div>
- <div id="scr"><div class="ban"><div id="ban">الحديث</div></div><div class="bas">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div><div id="txt"></div></div>
+ <div id="scr"><div id="dict" class="hide" style="position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0"><div style="display:flex;gap:6px"><input id="dk" placeholder="اضغط 🎤 في لوحة المفاتيح ثم سمّع" autocomplete="off" oninput="dkin()"><button class="btn" onclick="toggle()">إنهاء</button></div><div class="mut" style="font-size:12px">للأدق: بدّل لوحة المفاتيح إلى العربية (🌐) قبل الإملاء.</div></div><div class="ban"><div id="ban">الحديث</div></div><div class="bas">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div><div id="txt"></div></div>
  <div class="bot">
-  <div id="dict" class="hide"><input id="dk" placeholder="اضغط 🎤 في لوحة مفاتيح جوالك ثم سمّع" autocomplete="off" oninput="dkin()"><div class="mut">الميكروفون المباشر غير متاح هنا، فاستخدم الإملاء الصوتي في لوحة المفاتيح.</div></div>
   <span id="mh" class="hide"></span><div id="hd" class="mut" style="font-size:12px;margin:0 0 6px;min-height:16px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></div>
   <div class="brow">
    <div class="bl">
@@ -115,7 +114,7 @@ textarea{min-height:110px}
    <div class="row"><button class="btn" onclick="saveP()">حفظ الجزء</button><button class="btn s" id="dp" onclick="delP()">حذف الجزء</button></div></div>
   <div id="c_set" class="hide"><label class="mut"><input type="checkbox" id="snd" checked style="width:auto"> تنبيه صوتي عند الخطأ</label><br><label class="mut"><input type="checkbox" id="strict" style="width:auto"> اعتبار الكلمة المتروكة خطأ (صارم)</label><br><br><span class="mut">حساسية الأخطاء</span><select id="sens"><option value="0" selected>متساهلة (أنسب للتعرف الصوتي)</option><option value="1">متوسطة</option><option value="2">صارمة</option></select><br><br>
    <span class="mut">حجم الخط</span><input type="range" id="fs" min="20" max="42" value="28" oninput="document.documentElement.style.setProperty('--fs',this.value+'px')">
-   <p class="mut"><span class="dot" style="background:var(--red)"></span>أحمر: خطأ في الكلمة<br><span class="dot" style="background:var(--yel)"></span>أصفر: خطأ في حرف<br>‹ التالي — « السابق — ⌫ إعادة — 💡 تلميح — ⊘ إظهار/إخفاء النص</p><p class="mut" style="border-top:1px solid var(--bd);padding-top:12px">أحاديث هذا التطبيق مأخوذة من كتاب «الجامع للصحيحين المتفق عليه» للشيخ عبد المحسن القاسم، والحقوق محفوظة له. التطبيق أداة مساعدة للحفظ والتسميع، وليس نشرًا للكتاب.</p></div>
+   <p class="mut"><span class="dot" style="background:var(--red)"></span>أحمر: خطأ في الكلمة<br><span class="dot" style="background:var(--yel)"></span>أصفر: خطأ في حرف<br>‹ التالي — « السابق — ⌫ إعادة — 💡 تلميح — ⊘ إظهار/إخفاء النص</p><p class="mut" style="border-top:1px solid var(--bd);padding-top:12px">أحاديث هذا التطبيق مأخوذة من كتاب «الجامع للصحيحين المتفق عليه» للشيخ عبد المحسن القاسم، والحقوق محفوظة له. التطبيق أداة مساعدة للحفظ والتسميع، وليس نشرًا للكتاب.</p><p class="mut">الإصدار ٤</p></div>
  </div></div></div>
 <div id="toast"></div>
 <script>
