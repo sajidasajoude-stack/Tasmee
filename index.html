@@ -113,7 +113,7 @@ textarea{min-height:110px}
    <select id="ip"><option value="1">الجزء الأول</option><option value="2">الجزء الثاني</option><option value="3">الجزء الثالث</option></select><br><br>
    <textarea id="imp" placeholder="الصق الأحاديث هنا…"></textarea><br><br><input type="file" id="fi" accept=".txt,text/plain">
    <div class="row"><button class="btn" onclick="saveP()">حفظ الجزء</button><button class="btn s" id="dp" onclick="delP()">حذف الجزء</button></div></div>
-  <div id="c_set" class="hide"><label class="mut"><input type="checkbox" id="snd" checked style="width:auto"> تنبيه صوتي عند الخطأ</label><br><br>
+  <div id="c_set" class="hide"><label class="mut"><input type="checkbox" id="snd" checked style="width:auto"> تنبيه صوتي عند الخطأ</label><br><label class="mut"><input type="checkbox" id="strict" style="width:auto"> اعتبار الكلمة المتروكة خطأ (صارم)</label><br><br>
    <span class="mut">حجم الخط</span><input type="range" id="fs" min="20" max="42" value="28" oninput="document.documentElement.style.setProperty('--fs',this.value+'px')">
    <p class="mut"><span class="dot" style="background:var(--red)"></span>أحمر: خطأ في الكلمة<br><span class="dot" style="background:var(--yel)"></span>أصفر: خطأ في حرف<br>‹ التالي — « السابق — ⌫ إعادة — 💡 تلميح — ⊘ إظهار/إخفاء النص</p><p class="mut" style="border-top:1px solid var(--bd);padding-top:12px">أحاديث هذا التطبيق مأخوذة من كتاب «الجامع للصحيحين المتفق عليه» للشيخ عبد المحسن القاسم، والحقوق محفوظة له. التطبيق أداة مساعدة للحفظ والتسميع، وليس نشرًا للكتاب.</p></div>
  </div></div></div>
@@ -131,7 +131,7 @@ parts=ld('hp',null)||{1:[],2:[],3:[]};errs=ld('he',[]);bk=ld('hb',null);
 if(ld('hv',0)<3){parts={1:DEFS[1].slice(),2:[],3:[]};sv('hp',parts);sv('hv',3);bk=null;sv('hb',null);sv('hl',null)}
 function norm(s){return s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A0-9]/g,'')}
 function lev(a,b){var d=[],i,j;for(i=0;i<=a.length;i++){d[i]=[i]}for(j=1;j<=b.length;j++)d[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[a.length][b.length]}
-function cls(sp,ex){if(sp==ex)return'ok';var d=lev(sp,ex);return(d<=1||(ex.length>=6&&d<=2))?'lt':'wd'}
+function cls(sp,ex){if(sp==ex)return'ok';var d=lev(sp,ex);return((ex.length>=4&&d<=1)||(ex.length>=6&&d<=2))?'lt':'wd'}
 function beep(f,t){if(!$('snd').checked)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+t)}catch(e){}if(navigator.vibrate)navigator.vibrate(80)}
 function render(){var h='<span class="num">'+ar(cur?cur.i+1:'')+'</span>';words.forEach(function(w,i){var c=st[i]||'h';if(c=='hint')c='ok';var cl='w '+c+(c=='h'&&pk?' pk':'')+(i==pos&&on?' cur':'');h+='<span class="'+cl+'">'+w+'</span> '});$('txt').innerHTML=h;
 var e=st.filter(function(x){return x=='lt'||x=='wd'}).length,d=st.filter(function(x){return x}).length;$('ec').textContent=ar(e);$('wc').textContent=ar(Math.min(pos,words.length))+' / '+ar(words.length)+'';$('pc').textContent=ar(d?Math.round((d-e)/d*100):100)+'٪';
@@ -144,7 +144,18 @@ function peek(){pk=!pk;$('eye').firstChild.nodeValue=pk?'👁︎':'⊘';render()
 function bmk(){if(!cur)return;bk={p:cur.p,i:cur.i};sv('hb',bk);render();toast('تم حفظ الموضع')}
 function commit(p,c,sp){if(st[p]&&st[p]!='hint')return;st[p]=c;if(c!='ok'){beep(c=='wd'?220:520,c=='wd'?.5:.25);errs.push({p:cur.p,i:cur.i+1,ex:words[p],sp:sp,type:c=='wd'?'كلمة':'حرف',t:Date.now()});sv('he',errs)}}
 var dm=false;
-function feed(sp){var i,p=startPos;for(i=0;i<sp.length&&p<words.length;i++){if(!sp[i].w)continue;var c=cls(sp[i].w,nw[p]);if(c=='ok'||sp[i].f){commit(p,c,sp[i].r);p++}else break}
+function feed(sp){sp=sp.filter(function(x){return x.w});var n=words.length,p=startPos,i=0,k,j,q;
+if(startPos==0){var B=['بسم','الله','الرحمن','الرحيم'],m=0;while(m<4&&m<sp.length&&cls(sp[m].w,B[m])!='wd')m++;if(m>=2)i=m}
+while(i<sp.length&&p<n){var w=sp[i].w,f=sp[i].f,c=cls(w,nw[p]);
+if(c=='ok'){commit(p,'ok',sp[i].r);p++;i++;continue}
+var fd=0;for(k=1;k<=3;k++){if(p+k<n&&cls(w,nw[p+k])=='ok'){fd=k;break}}
+if(fd){var sr=$('strict').checked;for(j=0;j<fd;j++)commit(p+j,sr?'wd':'ok','—');p+=fd;continue}
+if(c=='lt'){if(f){commit(p,'lt',sp[i].r);p++;i++;continue}else break}
+if(!f)break;
+if(i+1<sp.length&&cls(sp[i+1].w,nw[p])=='ok'){i++;continue}
+var dp=false;for(q=Math.max(0,p-6);q<p;q++){if(nw[q]==w)dp=true}
+if(dp){i++;continue}
+commit(p,'wd',sp[i].r);p++;i++}
 if(p>pos)pos=p;render();if(pos>=words.length&&on){toggle();toast('✅ أحسنت، أتممت الحديث')}}
 function stopAll(){on=false;dm=false;try{rec&&rec.stop()}catch(e){}$('mic').classList.remove('rec');$('dict').classList.add('hide');$('mh').textContent='اضغط للتسميع';render()}
 function startDict(){dm=true;on=true;startPos=pos;$('mic').classList.add('rec');$('dict').classList.remove('hide');$('dk').value='';$('mh').textContent='أملِ بصوتك عبر لوحة المفاتيح';render();setTimeout(function(){$('dk').focus()},50)}
@@ -152,7 +163,7 @@ function dkin(){var v=$('dk').value,ws=v.split(/\s+/).filter(Boolean),e=/\s$/.te
 function toggle(){if(!cur){toast('اختر حديثًا أولًا');return}if(on){stopAll();return}
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('التعرف المباشر غير متاح هنا');startDict();return}
 on=true;dm=false;$('mic').classList.add('rec');$('mh').textContent='أسمعك… اقرأ الحديث';try{go(SR)}catch(e){on=false;startDict()}}
-function go(SR){startPos=pos;rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;
+function go(SR){startPos=pos;rec=new SR();rec.lang='ar-SA';rec.continuous=false;rec.interimResults=true;
 rec.onresult=function(e){var sp=[],i,j;for(i=0;i<e.results.length;i++){var ws=e.results[i][0].transcript.split(/\s+/).filter(Boolean);for(j=0;j<ws.length;j++)sp.push({w:norm(ws[j]),f:e.results[i].isFinal,r:ws[j]})}feed(sp)};
 rec.onerror=function(e){if(e.error=='no-speech'||e.error=='aborted')return;if(on&&!dm){try{rec.abort()}catch(x){}toast('الميكروفون المباشر محجوب هنا ('+e.error+')، سأستخدم الإملاء الصوتي');startDict()}};
 rec.onend=function(){if(on&&!dm){try{go(SR)}catch(e){startDict()}}};rec.start();render()}
